@@ -1,6 +1,6 @@
 # Fluxos e permissões
 
-Proposta para revisão, junto com o [modelo de dados](modelo-de-dados.md).
+Complementa o [modelo de dados](modelo-de-dados.md).
 
 Nos diagramas, **verde** não pede login, **azul** pede login e **cinza** é o que o perfil não alcança.
 
@@ -73,7 +73,7 @@ flowchart TD
 Toda chamada passa pelas mesmas três perguntas:
 
 1. **Quem é?** O dono de um link válido ou uma conta do Google.
-2. **O que pode?** As permissões dos perfis dessa pessoa. O código pergunta "pode `clinical.view`?", nunca "é dentista?".
+2. **O que pode?** A lista de permissões dessa pessoa. O código pergunta "tem `clinical.view`?", nunca "é dentista?".
 3. **Em quais dados?** O link alcança só aquela consulta ou oferta, a conta do paciente só as fichas ligadas a ela, e a equipe só a própria clínica.
 
 ## Permissões do paciente
@@ -107,7 +107,10 @@ São dois perfis, **Paciente pelo link** (`patient_link`) e **Paciente** (`patie
 | `team.manage` | convidar pessoas e dar perfis | | | | ✓ |
 | `clinic.manage` | mudar dados da clínica e preços | | | | ✓ |
 
-Quem tem mais de um perfil soma as permissões:
+Cada coluna é só um **conjunto pronto**. O que vale é a lista final de permissões da pessoa, que soma os perfis dela e as permissões avulsas:
 
 - **Dentista dono:** Dentista + Administração.
 - **Quem atende o balcão e também ajuda na cadeira:** Recepção + Auxiliar.
+- **Recepção que também monta orçamentos:** Recepção + `quotes.manage` avulsa.
+
+Por isso, mudar um conjunto, criar outro ou combinar dois não mexe no código.

@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Proposta para revisão. Nada daqui foi criado no banco ainda: cada parte vira migração no pull request que usar aquelas tabelas.
+Este é o desenho completo. Cada parte vira migração no pull request que usar aquelas tabelas.
 
 Os nomes seguem o código, em inglês. **PK** é a chave primária, **FK** aponta para outra tabela e **UK** não pode repetir.
 
@@ -30,7 +30,9 @@ A ideia central: **`users` é a pessoa que entra no sistema, e o que ela pode fa
 erDiagram
     users ||--o{ clinic_members : "trabalha como"
     clinics ||--o{ clinic_members : "tem na equipe"
-    clinic_members ||--|{ clinic_member_roles : "recebe"
+    clinic_members ||--o{ clinic_member_roles : "recebe"
+    clinic_members ||--o{ clinic_member_permissions : "recebe avulsa"
+    permissions ||--o{ clinic_member_permissions : "é dada a"
     roles ||--o{ clinic_member_roles : "é dado a"
     roles ||--|{ role_permissions : "reúne"
     permissions ||--o{ role_permissions : "entra em"
@@ -63,6 +65,10 @@ erDiagram
     clinic_member_roles {
         uuid member_id PK, FK
         text role_id PK, FK
+    }
+    clinic_member_permissions {
+        uuid member_id PK, FK
+        text permission_key PK, FK
     }
     roles {
         text id PK "dentist, reception..."
@@ -98,6 +104,8 @@ erDiagram
 - **Senha não fica aqui.** O Firebase confirma quem é a pessoa, e `auth_uid` liga essa identidade ao nosso `users.id`. O resto do banco só conhece o nosso id, então trocar de provedor de login mexe em uma coluna.
 - **`patients` é a ficha, `users` é a conta.** A recepção cadastra o paciente só com nome e telefone, e a conta pode vir depois, ou nunca. Um responsável pode acessar as fichas dos filhos com uma conta só.
 - **Convite de equipe:** a clínica cria o `users` com o e-mail, e `auth_uid` é preenchido no primeiro login. A API só faz essa ligação se o Firebase disser que o e-mail foi verificado.
+
+- **A permissão é a peça básica, e o perfil é só um conjunto pronto.** Uma pessoa pode combinar perfis e receber permissões avulsas. A API soma tudo em uma lista única, e é só essa lista que o código consulta.
 
 As permissões de cada perfil e o caminho de cada tipo de usuário estão em [Fluxos e permissões](fluxos-e-permissoes.md).
 
