@@ -43,7 +43,7 @@ func (f fakeAccounts) Members(context.Context, string) ([]access.Member, error) 
 func request(t *testing.T, accounts fakeAccounts, authorization, path string) (*httptest.ResponseRecorder, string) {
 	t.Helper()
 	var logs bytes.Buffer
-	handler := httpapi.NewHandler(fakeTokens{}, accounts, slog.New(slog.NewTextHandler(&logs, nil)))
+	handler := httpapi.NewHandler(fakeTokens{}, accounts, nil, slog.New(slog.NewTextHandler(&logs, nil)))
 	r := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 	if authorization != "" {
 		r.Header.Set("Authorization", authorization)

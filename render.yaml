@@ -1,0 +1,17 @@
+# Configuração do Render: https://render.com/docs/blueprint-spec
+# Os valores com "sync: false" são pedidos no painel ao criar o serviço e não ficam aqui.
+services:
+  - type: web
+    name: odonto-api-stage
+    runtime: docker
+    plan: free
+    region: virginia # perto do banco, no Neon em AWS US East 1 (N. Virginia)
+    branch: dev
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://dev--webdente.netlify.app,https://test--webdente.netlify.app,http://localhost:5173
