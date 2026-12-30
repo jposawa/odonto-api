@@ -1,0 +1,7 @@
+# Segredos: o endereço do banco traz a senha.
+.env
+
+/bin/
+*.test
+*.out
+.DS_Store
