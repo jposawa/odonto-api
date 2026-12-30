@@ -26,8 +26,9 @@ O arquivo `render.yaml` descreve o ambiente de testes (stage) no [Render](https:
 grátis. O Render monta a imagem do `Dockerfile` nos servidores dele, então não é preciso ter Docker no
 computador.
 
-1. No [Neon](https://neon.com), crie o projeto na região **AWS US East 1 (N. Virginia)**, a mesma do
-   Render. Longe do banco, cada consulta fica mais lenta.
+1. No [Neon](https://neon.com), crie um projeto só para testes na região **US East (N. Virginia)**, a mesma
+   do Render. O Neon tem São Paulo, mas o Render não, e cada chamada consulta o banco mais de uma vez:
+   os dois precisam ficar perto um do outro.
 2. No Render, escolha **New > Blueprint** e conecte este repositório, com a branch `dev`.
 3. Preencha no painel `DATABASE_URL` (o endereço do Neon) e `FIREBASE_PROJECT_ID`.
 
@@ -41,7 +42,7 @@ para testar, não para atender pacientes.
 | | Stage | Produção (ainda não criada) |
 | --- | --- | --- |
 | Branch | `dev` | `main` |
-| Banco | branch de testes no Neon | outra branch no Neon |
+| Banco | projeto de testes no Neon | outro projeto no Neon, com outra senha |
 | Sites em `ALLOWED_ORIGINS` | `dev`, `test` e o computador | só o site principal |
 
 O código é o mesmo nos dois. O que muda são as variáveis de cada serviço, então o ambiente de testes nunca
