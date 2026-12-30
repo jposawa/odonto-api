@@ -67,7 +67,7 @@ erDiagram
     roles {
         text id PK "dentist, reception..."
         text name "Dentista, Recepção..."
-        text scope "clinic ou patient"
+        text scope "clinic, patient ou link"
     }
     permissions {
         text key PK "schedule.view..."
@@ -99,25 +99,7 @@ erDiagram
 - **`patients` é a ficha, `users` é a conta.** A recepção cadastra o paciente só com nome e telefone, e a conta pode vir depois, ou nunca. Um responsável pode acessar as fichas dos filhos com uma conta só.
 - **Convite de equipe:** a clínica cria o `users` com o e-mail, e `auth_uid` é preenchido no primeiro login. A API só faz essa ligação se o Firebase disser que o e-mail foi verificado.
 
-### Permissões e perfis iniciais
-
-O código pergunta sempre pela permissão ("pode `clinical.view`?"), nunca pelo perfil. Quem tem dois perfis soma as permissões dos dois.
-
-| Permissão | Administração | Dentista | Recepção |
-| --- | :---: | :---: | :---: |
-| `schedule.view`, `schedule.manage` | ✓ | ✓ | ✓ |
-| `patients.view`, `patients.manage` | ✓ | ✓ | ✓ |
-| `clinical.view`, `clinical.manage` | | ✓ | |
-| `quotes.view` | ✓ | ✓ | ✓ |
-| `quotes.manage` | ✓ | ✓ | |
-| `payments.view`, `payments.manage` | ✓ | | ✓ |
-| `team.manage`, `clinic.manage` | ✓ | | |
-
-Um dentista dono da clínica recebe **Administração + Dentista**.
-
-O perfil **Paciente** tem permissões próprias: `own_appointments.view`, `own_appointments.answer`, `own_quotes.view`, `own_quotes.answer` e `own_records.view`.
-
-Permissão sozinha não basta: ela diz **o que** a pessoa pode fazer, e o vínculo diz **em quais dados**. Toda consulta filtra pela clínica de `clinic_members` ou pela ficha de `patient_access`.
+As permissões de cada perfil e o caminho de cada tipo de usuário estão em [Fluxos e permissões](fluxos-e-permissoes.md).
 
 ## 2. Agenda e links
 
@@ -167,19 +149,9 @@ erDiagram
 ```
 
 - **O banco recusa** duas consultas sobrepostas do mesmo dentista e uma consulta que misture paciente de uma clínica com dentista de outra. Não depende de a API lembrar de conferir.
+- **O link mostra só a clínica, o primeiro nome, a data e a hora.** Quem o receber por engano não descobre nada sobre o tratamento.
 - `slot_offers` é o horário vago oferecido a um paciente. Se dois aceitarem o mesmo, só o primeiro consegue.
 - **Como a conta chega à ficha certa:** a clínica envia um convite, que é um `access_links` com `patient_id`, ao telefone da ficha. Quem abre e entra com a própria conta ganha a linha em `patient_access`. O convite vale uma vez só. Digitar nome ou telefone nunca libera uma ficha.
-
-### O que abre sem login
-
-| Ação do paciente | Link basta | Precisa entrar |
-| --- | :---: | :---: |
-| Confirmar ou desmarcar a consulta | ✓ | |
-| Aceitar ou recusar um horário vago | ✓ | |
-| Ver e aprovar orçamento | | ✓ |
-| Ver histórico, dentes e parcelas | | ✓ |
-
-O link mostra só a clínica, o primeiro nome, a data e a hora. Quem o receber por engano não descobre nada sobre o tratamento.
 
 ## 3. Prontuário, orçamento e parcelas
 
