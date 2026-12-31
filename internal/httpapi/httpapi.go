@@ -30,8 +30,8 @@ type api struct {
 }
 
 // NewHandler monta as rotas da API. Cada rota declara aqui o que exige: nada, um login ou uma
-// permissão na clínica do endereço.
-func NewHandler(tokens TokenVerifier, accounts Accounts, logger *slog.Logger) http.Handler {
+// permissão na clínica do endereço. allowedOrigins são os sites que podem chamar a API pelo navegador.
+func NewHandler(tokens TokenVerifier, accounts Accounts, allowedOrigins []string, logger *slog.Logger) http.Handler {
 	a := &api{tokens: tokens, accounts: accounts, logger: logger}
 	mux := http.NewServeMux()
 
@@ -40,7 +40,7 @@ func NewHandler(tokens TokenVerifier, accounts Accounts, logger *slog.Logger) ht
 	})
 	mux.HandleFunc("GET /v1/me", a.withAccount(a.showMe))
 	mux.HandleFunc("GET /v1/clinics/{clinicID}/members", a.withPermission(access.TeamManage, a.listMembers))
-	return mux
+	return withCORS(allowedOrigins, mux)
 }
 
 type errorResponse struct {

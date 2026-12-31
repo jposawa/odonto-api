@@ -20,6 +20,34 @@ go run ./cmd/seed voce@gmail.com
 go run ./cmd/api
 ```
 
+## Como publicar
+
+O arquivo `render.yaml` descreve o ambiente de testes (stage) no [Render](https://render.com), no plano
+grátis. O Render monta a imagem do `Dockerfile` nos servidores dele, então não é preciso ter Docker no
+computador.
+
+1. No [Neon](https://neon.com), crie um projeto só para testes na região **US East (N. Virginia)**, a mesma
+   do Render. O Neon tem São Paulo, mas o Render não, e cada chamada consulta o banco mais de uma vez:
+   os dois precisam ficar perto um do outro.
+2. No Render, escolha **New > Blueprint** e conecte este repositório, com a branch `dev`.
+3. Preencha no painel `DATABASE_URL` (o endereço do Neon) e `FIREBASE_PROJECT_ID`.
+
+A cada mudança na `dev`, o Render atualiza as tabelas e publica a nova versão. Para conferir, abra
+`https://<nome do serviço>.onrender.com/healthz`: uma página vazia, com status 204, significa que está no
+ar.
+
+No plano grátis, a API desliga após 15 minutos sem uso e leva cerca de um minuto para voltar. Isso serve
+para testar, não para atender pacientes.
+
+| | Stage | Produção (ainda não criada) |
+| --- | --- | --- |
+| Branch | `dev` | `main` |
+| Banco | projeto de testes no Neon | outro projeto no Neon, com outra senha |
+| Sites em `ALLOWED_ORIGINS` | `dev`, `test` e o computador | só o site principal |
+
+O código é o mesmo nos dois. O que muda são as variáveis de cada serviço, então o ambiente de testes nunca
+recebe o endereço do banco de produção.
+
 ## Rotas
 
 | Rota | Exige | O que devolve |
@@ -38,7 +66,7 @@ cmd/migrate/, cmd/seed/  criam as tabelas e os dados de teste
 internal/access/         regras de quem entra e do que cada um pode
 internal/firebaseauth/   confere o login no Firebase
 internal/postgres/       consultas ao banco e migrações
-internal/httpapi/        rotas e JSON
+internal/httpapi/        rotas, JSON e quais sites podem chamar a API
 ```
 
 As regras não conhecem HTTP, Firebase nem banco. Elas dizem do que precisam com uma interface, e os

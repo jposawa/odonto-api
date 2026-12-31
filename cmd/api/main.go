@@ -57,7 +57,7 @@ func run(logger *slog.Logger) error {
 	accounts := access.NewService(postgres.NewAccess(pool))
 	server := &http.Server{
 		Addr:              ":" + settings.Port,
-		Handler:           httpapi.NewHandler(tokens, accounts, logger),
+		Handler:           httpapi.NewHandler(tokens, accounts, settings.AllowedOrigins, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
